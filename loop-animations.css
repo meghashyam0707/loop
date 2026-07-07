@@ -1,0 +1,237 @@
+/* ============================================
+   LOOP APP — ANIMATIONS & MICRO-INTERACTIONS
+   File: loop-animations.css
+   ============================================ */
+
+/* ════════════════════════════════════════════
+   ENTRANCE ANIMATIONS
+   ════════════════════════════════════════════ */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes slideLeft {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ════════════════════════════════════════════
+   INTERACTION ANIMATIONS
+   ════════════════════════════════════════════ */
+
+/* Star/Like pop */
+@keyframes starPop {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(0.85); }
+  60%  { transform: scale(1.65); filter: drop-shadow(0 0 12px var(--cyan)); }
+  80%  { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+/* Confetti burst (use with JS for position) */
+@keyframes confettiFall {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(80px) rotate(360deg); opacity: 0; }
+}
+
+/* Badge unlock pop */
+@keyframes badgePop {
+  0%   { transform: scale(0) rotate(-15deg); opacity: 0; }
+  60%  { transform: scale(1.15) rotate(5deg); opacity: 1; }
+  80%  { transform: scale(0.96) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Level up glow burst */
+@keyframes levelGlow {
+  0%   { box-shadow: 0 0 0 0 rgba(0, 245, 255, 0); }
+  50%  { box-shadow: 0 0 40px 20px rgba(0, 245, 255, 0.4); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 245, 255, 0); }
+}
+
+/* Pulse ring */
+@keyframes pulseRing {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Ripple on tap */
+@keyframes ripple {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* ════════════════════════════════════════════
+   LOOPING / AMBIENT ANIMATIONS
+   ════════════════════════════════════════════ */
+
+@keyframes blobFloat {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  33%       { transform: translate(28px,-28px) scale(1.05); }
+  66%       { transform: translate(-18px, 18px) scale(0.95); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+
+/* Tier ring spin */
+@keyframes tierRingSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Legend rainbow border shift */
+@keyframes rainbowShift {
+  0%   { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+/* ════════════════════════════════════════════
+   UTILITY ANIMATION CLASSES
+   ════════════════════════════════════════════ */
+
+.animate-fadeUp   { animation: fadeUp   0.4s ease both; }
+.animate-fadeIn   { animation: fadeIn   0.3s ease both; }
+.animate-scaleIn  { animation: scaleIn  0.35s var(--ease) both; }
+.animate-slideUp  { animation: slideUp  0.35s var(--ease) both; }
+.animate-slideLeft{ animation: slideLeft 0.3s ease both; }
+
+/* Staggered children */
+.stagger > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger > *:nth-child(2) { animation-delay: 0.1s; }
+.stagger > *:nth-child(3) { animation-delay: 0.15s; }
+.stagger > *:nth-child(4) { animation-delay: 0.2s; }
+.stagger > *:nth-child(5) { animation-delay: 0.25s; }
+
+.animate-float  { animation: float   3.5s ease-in-out infinite; }
+.animate-pulse  { animation: pulse   2s   ease-in-out infinite; }
+.animate-spin   { animation: spin    1.2s linear      infinite; }
+
+.animate-badge  { animation: badgePop   0.5s var(--ease) both; }
+.animate-star   { animation: starPop    0.4s var(--ease) both; }
+
+/* ════════════════════════════════════════════
+   HOVER STATES — GLOBAL
+   ════════════════════════════════════════════ */
+
+.hover-lift {
+  transition: transform var(--duration) var(--ease),
+              box-shadow var(--duration) var(--ease-fast);
+}
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.hover-glow:hover {
+  box-shadow: var(--cyan-glow);
+}
+
+.hover-scale:hover {
+  transform: scale(1.04);
+  transition: transform var(--duration) var(--ease);
+}
+
+/* ════════════════════════════════════════════
+   RIPPLE EFFECT (add .ripple-container + JS)
+   ════════════════════════════════════════════ */
+
+.ripple-container { position: relative; overflow: hidden; }
+
+.ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(0, 245, 255, 0.2);
+  transform: scale(0);
+  animation: ripple 0.55s linear;
+  pointer-events: none;
+}
+
+/* ════════════════════════════════════════════
+   CONFETTI PIECES (generated by JS)
+   ════════════════════════════════════════════ */
+
+.confetti-piece {
+  position: fixed;
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 9998;
+  animation: confettiFall 0.9s ease forwards;
+}
+
+/* ════════════════════════════════════════════
+   TIER REVEAL OVERLAY
+   ════════════════════════════════════════════ */
+
+.tier-reveal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  animation: fadeIn 0.3s ease;
+}
+
+.tier-reveal-badge {
+  font-size: 6rem;
+  animation: badgePop 0.6s var(--ease) 0.2s both,
+             levelGlow 1.5s ease 0.8s;
+}
+
+.tier-reveal-text {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: fadeUp 0.5s ease 0.5s both;
+}
+
+.tier-reveal-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+  animation: fadeUp 0.5s ease 0.7s both;
+}
