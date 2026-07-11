@@ -136,16 +136,21 @@ body { background: var(--bg); }
 
 /* ── STATS ROW ── */
 .stats-row {
-  display: flex; margin: 0 14px 14px;
-  border-radius: 16px; overflow: hidden;
+  display: flex;
+  margin: 0 14px 14px;
+  border-radius: 16px;
+  overflow: hidden;
   background: rgba(255,255,255,0.04);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   border: 1px solid var(--border);
 }
 .stat-item {
-  flex: 1; padding: 14px 8px; text-align: center;
+  flex: 1; 
+  padding: 14px 8px; 
+  text-align: center;
   border-right: 1px solid var(--border);
-  cursor: pointer; transition: background 0.2s;
+  cursor: pointer; 
+  transition: background 0.2s;
 }
 .stat-item:last-child { border-right: none; }
 .stat-item:hover { background: rgba(255,255,255,0.04); }
@@ -447,25 +452,25 @@ body { background: var(--bg); }
       </div>
     </div>
 
-    <!-- STATS ROW -->
-    <div class="stats-row">
-      <div class="stat-item">
-        <span class="stat-num">142</span>
-        <div class="stat-label">Posts</div>
-      </div>
-      <div class="stat-item">
-        <span class="stat-num">2.4k</span>
-        <div class="stat-label">Loopers</div>
-      </div>
-      <div class="stat-item">
-        <span class="stat-num">891</span>
-        <div class="stat-label">Looping</div>
-      </div>
-      <div class="stat-item">
-        <span class="stat-num">#12</span>
-        <div class="stat-label">District</div>
-      </div>
-    </div>
+<!-- STATS ROW -->
+<div class="stats-row">
+  <div class="stat-item">
+    <span class="stat-num" id="statPosts">0</span>
+    <div class="stat-label">Posts</div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" id="statLoopers">0</span>
+    <div class="stat-label">Loopers</div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" id="statLooping">0</span>
+    <div class="stat-label">Looping</div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">#--</span>
+    <div class="stat-label">District</div>
+  </div>
+</div>
 
     <!-- BADGES -->
     <div class="section-head">
@@ -658,8 +663,22 @@ async function loadProfile() {
     .select('*', { count: 'exact', head: true })
     .eq('user_id', user.id)
 
-  document.querySelector('.stat-num').textContent = postCount || 0
+  document.getElementById('statPosts').textContent = postCount || 0
 
+// Get followers count
+const { count: followersCount } = await db
+  .from('follows')
+  .select('*', { count: 'exact', head: true })
+  .eq('following_id', user.id)
+
+// Get following count
+const { count: followingCount } = await db
+  .from('follows')
+  .select('*', { count: 'exact', head: true })
+  .eq('follower_id', user.id)
+
+document.getElementById('statLoopers').textContent = followersCount || 0
+document.getElementById('statLooping').textContent = followingCount || 0
   // Load real posts into bento grid
   const { data: posts } = await db
     .from('posts')

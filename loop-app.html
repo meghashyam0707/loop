@@ -440,20 +440,20 @@
 <input type="file" id="storyFileInput" accept="image/*" style="display:none" onchange="handleStoryUpload(this)" />
 
     <!-- POINTS PROGRESS -->
-    <div class="points-bar glass">
-      <div class="points-row">
-        <div class="points-label">⚙️ Bronze → 🌙 Silver</div>
-        <div class="points-value">3,240 pts</div>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" style="width:65%;"></div>
-      </div>
-      <div class="progress-labels">
-        <span>1,000 Bronze</span>
-        <span>1,760 pts to Silver</span>
-        <span>5,000</span>
-      </div>
-    </div>
+<div class="points-bar glass">
+  <div class="points-row">
+    <div class="points-label" id="homePointsLabel">⚙️ Bronze → 🌙 Silver</div>
+    <div class="points-value" id="homePointsValue">0 pts</div>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="homeProgressFill" style="width:0%;"></div>
+  </div>
+  <div class="progress-labels">
+    <span id="homePointsMin">1,000</span>
+    <span id="homePointsToGo">Loading...</span>
+    <span id="homePointsMax">5,000</span>
+  </div>
+</div>
 
 <!-- DAILY CHALLENGES -->
 <div class="section-head">
@@ -602,6 +602,45 @@ function getTimeAgo(dateStr) {
 }
 
 loadRealFeed()
+async function loadHomePoints() {
+  const user = JSON.parse(localStorage.getItem('loop_user') || '{}')
+  if (!user.id) return
+
+  const { data } = await SUPABASE_DB
+    .from('users')
+    .select('total_points, tier, streak_count')
+    .eq('id', user.id)
+    .single()
+
+  if (!data) return
+
+  const pts = data.total_points || 0
+  const tier = data.tier || 'seed'
+  const streak = data.streak_count || 0
+
+  const tierEmoji = { seed:'🌱', bronze:'⚙️', silver:'🌙', gold:'🔥', platinum:'💎', legend:'👑' }
+  const nextTierName = { seed:'Bronze', bronze:'Silver', silver:'Gold', gold:'Platinum', platinum:'Legend', legend:'Legend' }
+  const nextTierEmoji = { seed:'⚙️', bronze:'🌙', silver:'🔥', gold:'💎', platinum:'👑', legend:'👑' }
+  const tierThresholds = { seed:0, bronze:1000, silver:5000, gold:10000, platinum:25000, legend:50000 }
+  const nextThreshold = { seed:1000, bronze:5000, silver:10000, gold:25000, platinum:50000, legend:50000 }
+
+  const currentT = tierThresholds[tier] || 0
+  const nextT = nextThreshold[tier] || 50000
+  const progress = Math.min(100, ((pts - currentT) / (nextT - currentT)) * 100)
+
+  document.getElementById('homePointsLabel').textContent = `${tierEmoji[tier]} ${tier.charAt(0).toUpperCase()+tier.slice(1)} → ${nextTierEmoji[tier]} ${nextTierName[tier]}`
+  document.getElementById('homePointsValue').textContent = pts.toLocaleString() + ' pts'
+  document.getElementById('homeProgressFill').style.width = progress + '%'
+  document.getElementById('homePointsMin').textContent = currentT.toLocaleString()
+  document.getElementById('homePointsToGo').textContent = Math.max(0, nextT - pts).toLocaleString() + ' pts to go'
+  document.getElementById('homePointsMax').textContent = nextT.toLocaleString()
+
+  // Update streak
+  document.querySelector('.streak-chip').innerHTML = `⚡ ${streak} Days`
+}
+
+loadHomePoints()
+
 async function toggleStar(btn) {
   const icon = btn.querySelector('.icon')
   const countEl = btn.querySelector('span:last-child')
@@ -819,7 +858,7 @@ function viewStory(story) {
     <div style="position:absolute;top:20px;right:20px;font-size:1.5rem;cursor:pointer;color:#fff;" onclick="this.parentElement.remove()">✕</div>
     <img src="${story.media_url}" style="max-width:430px;max-height:100vh;object-fit:contain;" />`
   document.body.appendChild(overlay)
-}
+} 
 
 loadStories()
 
